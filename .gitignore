@@ -1,3 +1,7 @@
 wsn_monitor
 *.o
 output.txt
+*.exe
+*.tmp
+__pycache__/
+P13_output.txt
