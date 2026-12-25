@@ -1,0 +1,21 @@
+WIRELESS SENSOR NETWORK HEALTH REPORT
+Battery range: 3.00-4.20 V
+Round,Node,Battery_V,Battery_pct,RSSI_dBm,Loss_pct,Status
+1,C1,3.05,4.17,-60.00,0.00,CRITICAL
+1,C2,4.00,83.33,-60.00,50.00,CRITICAL
+1,C3,3.05,4.17,-95.00,60.00,CRITICAL
+1,C4,4.00,83.33,-95.00,0.00,WEAK
+2,R1,4.00,83.33,-90.00,0.00,OK
+2,R2,4.00,83.33,-90.50,0.00,WEAK
+2,R3,4.00,83.33,-89.50,0.00,OK
+2,R4,4.00,83.33,-120.00,0.00,WEAK
+ROUND SUMMARY
+Round,Nodes,OK_nodes,OK_pct,Network
+1,4,0,0.00,NETWORK_ALERT
+2,4,2,50.00,NETWORK_ALERT
+SUMMARY
+Records: 8, rounds: 2
+Status counts: OK=2, WEAK=3, CRITICAL=3
+Overall packet loss: 13.75 %
+Worst record: node C3 in round 1 (loss 60.00 %)
+Network alert rounds: 2

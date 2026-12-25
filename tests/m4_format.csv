@@ -1,0 +1,6 @@
+round,node,battery_V,rssi_dBm,sent,received
+1,ABCDEFGHIJKLMNO,2.5,-120,3,2
+1,B,4.3,0,3,1
+1,C,3.36,-90.5,7,6
+1,D,3.9,-89.25,200,199
+12,E,4,-60,100,100
