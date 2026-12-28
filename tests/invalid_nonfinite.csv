@@ -1,0 +1,3 @@
+round,node,battery_V,rssi_dBm,sent,received
+1,N1,4.10,-60,5,5
+1,N2,nan,-50,4,3
