@@ -6,8 +6,8 @@
    Contract with Modules 3 and 4: after analyse_records() the fields battery_pct
    and loss_pct of every record are filled (both 0..100, NOT rounded). Module 3
    compares them with the 0.0001 tolerance; Module 4 rounds only when printing.
-   Call order in main.c: read_records -> analyse_records ->
-   calc_overall_packet_loss_pct / find_worst_record_index. */
+   main.c calls analyse_records after read_records.
+   report.c requests aggregate loss and the worst record when writing SUMMARY. */
 #ifndef ANALYSIS_H
 #define ANALYSIS_H
 #include "common.h"

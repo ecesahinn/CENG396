@@ -79,6 +79,56 @@ static int split_fields(char *line, char *fields[FIELD_COUNT])
     return n == FIELD_COUNT;
 }
 
+/* Each valid UTF-8 code point occupies one to four bytes. */
+static int valid_node(const char *node)
+{
+    const unsigned char *p = (const unsigned char *)node;
+    int count = 0;
+
+    while (*p) {
+        unsigned char first = *p++;
+        int extra;
+        if (++count > NODE_NAME_MAX)
+            return 0;
+        if (first < 0x80)
+            continue;
+        if (first < 0xC2 || first > 0xF4)
+            return 0;
+        extra = first < 0xE0 ? 1 : (first < 0xF0 ? 2 : 3);
+
+        /* Exclude overlong forms, surrogate values and values above U+10FFFF. */
+        if ((first == 0xE0 && *p < 0xA0) || (first == 0xED && *p >= 0xA0) ||
+            (first == 0xF0 && *p < 0x90) || (first == 0xF4 && *p >= 0x90))
+            return 0;
+        while (extra-- > 0) {
+            if ((*p & 0xC0) != 0x80)
+                return 0;
+            p++;
+        }
+    }
+    return count > 0;
+}
+
+static int valid_header(char *line)
+{
+    static const char *const expected[FIELD_COUNT] = {
+        "round", "node", "battery_V", "rssi_dBm", "sent", "received"
+    };
+    char *fields[FIELD_COUNT];
+    int i;
+
+    if (strncmp(line, "\xEF\xBB\xBF", 3) == 0)
+        line += 3;                      /* optional UTF-8 byte order mark */
+    if (!split_fields(line, fields))
+        return 0;
+    for (i = 0; i < FIELD_COUNT; i++) {
+        trim(fields[i]);
+        if (strcmp(fields[i], expected[i]) != 0)
+            return 0;
+    }
+    return 1;
+}
+
 /* Parse and check one data line. Returns 1 if valid. */
 static int parse_record(char *line, Record *r)
 {
@@ -92,7 +142,7 @@ static int parse_record(char *line, Record *r)
 
     if (!parse_long(f[0], &r->round))
         return 0;
-    if (strlen(f[1]) < 1 || strlen(f[1]) > NODE_NAME_MAX)
+    if (!valid_node(f[1]))
         return 0;
     strcpy(r->node, f[1]);
     if (!parse_double(f[2], &r->battery_V))
@@ -153,8 +203,14 @@ int read_records(const char *path, Record recs[], int *count)
         while (len > 0 && (buf[len - 1] == '\n' || buf[len - 1] == '\r'))
             buf[--len] = '\0';
 
-        if (line_no == 1)
-            continue;                   /* header line */
+        if (line_no == 1) {
+            if (too_long || !valid_header(buf)) {
+                print_invalid(1);
+                fclose(fp);
+                return 1;
+            }
+            continue;
+        }
 
         if (!too_long && is_blank(buf)) {
             if (blank_line == 0)
@@ -177,12 +233,14 @@ int read_records(const char *path, Record recs[], int *count)
         prev_round = recs[n].round;
         n++;
     }
-    if (ferror(fp)) {
-        fprintf(stderr, "ERROR: cannot read input file '%s'\n", path);
-        fclose(fp);
-        return 1;
+    /* A read failure can look like EOF after several valid records. */
+    {
+        int read_error = ferror(fp);
+        if (fclose(fp) != 0 || read_error) {
+            fprintf(stderr, "ERROR: cannot read input file '%s'\n", path);
+            return 1;
+        }
     }
-    fclose(fp);
 
     if (n == 0) {
         fprintf(stderr, "ERROR: no data records in input file\n");

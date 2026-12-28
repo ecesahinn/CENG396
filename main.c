@@ -1,5 +1,4 @@
-/* main.c - calls the modules in order: input, analysis, control, report
-   Week 12: input, analysis, control and report exist. */
+/* Run the four modules in order. */
 #include <stdio.h>
 #include "common.h"
 #include "input.h"

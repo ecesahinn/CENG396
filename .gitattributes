@@ -1,4 +1,6 @@
 *.csv -text
 *.pdf binary
+*.pptx binary
+*.zip binary
 *.py text eol=lf
 Makefile text eol=lf

@@ -1,6 +1,6 @@
 # Verification matrix for P13
 
-Windows, GCC 16.2.0. Run make and then python run_tests.py. All 38 checks passed. Each valid case checks R8 as well as the indicated rules. The expected column summarizes the full reference file under tests/expected/. A match includes every line, exit 0 and empty stdout and stderr.
+Windows, GCC 16.2.0. Run `make test` to repeat all 42 checks. All 42 passed. [R1–R8 matrix](Verification_Matrix.pdf) · [Test cases](Test_Files.pdf). Each valid case checks R8 as well as the indicated rules. The expected column summarizes the full reference file under tests/expected/. A match includes every line, exit 0 and empty stdout and stderr.
 
 |CSV file|Purpose|Expected loss, worst node and alerts|Actual|Pass|
 |---|---|---|---|---|
@@ -19,11 +19,12 @@ Windows, GCC 16.2.0. Run make and then python run_tests.py. All 38 checks passed
 |sample_input.csv|R1–R8 section 9|13.20 %, N4, 2 |Full match|Yes|
 |status_limits.csv|R5 exact limits|10.62 %, S3, 3 |Full match|Yes|
 |tie_and_edge.csv|R7 ties|13.33 %, E1, 2 |Full match|Yes|
-|w13_gap.csv|R3 R5 R6 R7 skipped rounds|8.00 %, D, 1 |Full match|Yes|
+|utf8_node.csv|R1 R2 UTF-8 BOM and a 15-character ID|0.00 %, ŞüğİçŞüğİçŞüğİç, 0 |Full match|Yes|
+|w13_gap.csv|R6 R7 skipped rounds|8.00 %, D, 1 |Full match|Yes|
 |w13_weighted.csv|R4 R7 unequal volumes|14.00 %, A, 1 |Full match|Yes|
 
 ## R2 rejection tests
-All expect exit other than zero, empty stdout, one stderr line of the form ERROR: invalid record at line N and no report. Line 1 is the header.
+Every invalid input must return a nonzero exit code, leave stdout empty, print `ERROR: invalid record at line N` once to stderr and produce no report. Line 1 is the header.
 
 |CSV file|Invalid condition|Expected N|Actual N|Pass|
 |---|---|---|---|---|
@@ -31,6 +32,9 @@ All expect exit other than zero, empty stdout, one stderr line of the form ERROR
 |invalid_battery_low.csv|battery low|4|4|Yes|
 |invalid_blank_middle.csv|blank middle|3|3|Yes|
 |invalid_extra_field.csv|extra field|4|4|Yes|
+|invalid_header.csv|swapped last two column names|1|1|Yes|
+|invalid_nonfinite.csv|NaN voltage|3|3|Yes|
+|invalid_utf8_length.csv|16 UTF-8 characters|2|2|Yes|
 |invalid_missing_field.csv|missing field|4|4|Yes|
 |invalid_node_empty.csv|node empty|4|4|Yes|
 |invalid_node_long.csv|node long|4|4|Yes|
@@ -48,12 +52,12 @@ All expect exit other than zero, empty stdout, one stderr line of the form ERROR
 
 |Requirement|Case|Expected|Actual|Pass|
 |---|---|---|---|---|
-|R1 R6 R8|capacity|1000 rows and 1000 rounds, 10% loss, no alerts|Full match|Yes|
-|R1 R2|overflow|Reject line 1002 without report|Matched|Yes|
-|R1|missing|Input open error|Matched|Yes|
-|CLI|usage|Usage message without arguments|Matched|Yes|
-|R8|output|Output open error with quoted path|Matched|Yes|
+|R1 R6 R8|max_1000|1,000 rows in 1,000 rounds, 5% loss and no alerts|Full match|Yes|
+|R1 R2|over_1000|Reject line 1002 without report|Matched|Yes|
+|R1|missing_input|Input open error|Matched|Yes|
+|CLI|no_arguments|Usage message without arguments|Matched|Yes|
+|R8|bad_output_path|Output open error with quoted path|Matched|Yes|
 
-## Week 13 calculations before execution
+## Additional checks by hand
 * w13_weighted.csv. A loses 5 of 10 and B loses 9 of 90. Overall loss is 14/100 = 14%. A is CRITICAL at 50% loss. Only B is OK, so 1/2 triggers an alert.
-* w13_gap.csv. In round 2, A is exactly at 30% battery and −90 dBm. B and C are also OK. D has 10% battery and 20% loss, so it is WEAK. 3/4 meets 75%. In round 7 the only node is WEAK. The two losses total 2/25 = 8%. D occurs first at the maximum loss of 20%.
+* w13_gap.csv. In round 2, A, B and C lose no packets. D loses one out of five, so it is WEAK. 3/4 meets 75%. In round 7 the only node is WEAK. The two losses total 2/25 = 8%. D occurs first at the maximum loss of 20%.

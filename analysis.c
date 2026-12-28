@@ -39,8 +39,9 @@ void analyse_records(Record recs[], int count)
 
 double calc_overall_packet_loss_pct(const Record recs[], int count)
 {
-    long long total_sent = 0;
-    long long total_lost = 0;
+    /* A sum of up to 1000 long counts can exceed a signed integer. */
+    long double total_sent = 0.0L;
+    long double total_lost = 0.0L;
     int i;
 
     if (recs == NULL || count <= 0) {
@@ -49,7 +50,7 @@ double calc_overall_packet_loss_pct(const Record recs[], int count)
     for (i = 0; i < count; i++) {
         if (recs[i].sent > 0) {
             total_sent += recs[i].sent;
-            total_lost += (long long)recs[i].sent - (long long)recs[i].received;
+            total_lost += recs[i].sent - recs[i].received;
         }
     }
     if (total_sent <= 0) {

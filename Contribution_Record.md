@@ -18,3 +18,5 @@ The four focus weeks correspond to course weeks 9–12. The table follows the te
 |M4|Ece|Aynur|Şule|Ayşe|report.c, report.h, m4_format.csv, m4_rounding.csv|
 
 The entries describe assigned responsibilities. The team integrated the project files in a batch. The commit history does not establish individual authorship of each module.
+
+[Contribution record and weekly roles](Contribution_Record.pdf)

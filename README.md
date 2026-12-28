@@ -15,13 +15,13 @@ make
 ./wsn_monitor sample_input.csv output.txt
 ```
 
-Hatalı bir kayıt bulunursa program `ERROR: invalid record at line N` yazar ve sıfırdan farklı bir kodla çıkar. Bu durumda rapor dosyası oluşturulmaz.
+Program, ilk satırdaki altı sütunun adını ve sırasını denetler. Düğüm adları 1–15 UTF-8 karakteri içerebilir. En fazla 1.000 kayıt okunur. Hatalı bir kayıt bulunursa program `ERROR: invalid record at line N` yazar ve sıfırdan farklı bir kodla çıkar. Bu durumda rapor dosyası oluşturulmaz.
 
 ## Dosyalar
 
 | Dosya | İçerik |
 |-------|--------|
-| `common.h` | Ortak sabitler ve `Record` ve `RoundResult` yapısı |
+| `common.h` | Ortak sabitler, `Record` ve `RoundResult` yapıları |
 | `input.c / input.h` | Modül 1: CSV okuma ve doğrulama |
 | `analysis.c / analysis.h` | Modül 2: Pil % ve paket kaybı hesapları |
 | `control.c / control.h` | Modül 3: Düğüm durumu ve tur sonuçları |
@@ -50,11 +50,11 @@ round,node,battery_V,rssi_dBm,sent,received
 
 ## Testler
 
-GCC ve GNU Make ile derledikten sonra Python 3.8 veya üzeriyle testleri çalıştırın. Python yalnızca testler için gereklidir.
+Programı derlemek için GCC ve GNU Make gerekir. `make test` ayrıca Python 3.8 veya üzerini kullanır. Gerekirse `make test PYTHON=python3` komutuyla yorumlayıcıyı seçebilirsiniz.
 
 ```sh
 make
-python run_tests.py
+make test
 ```
 
 Windows PowerShell üzerinden örnek çalıştırma
@@ -66,10 +66,13 @@ Get-Content output.txt -Tail 6
 
 Örnek dosyada 20 kayıt ve 5 tur bulunur. Toplam paket kaybı %13,20'dir. 4. ve 5. turlarda alarm oluşur. Giriş ve çıkış yollarını farklı seçin. Hata durumunda önceki çıktı dosyası yerinde kalabilir.
 
-38 kontrolün 17'si tam raporu, 16'sı geçersiz verileri, 2'si kapasiteyi ve 3'ü komut satırı ile dosya hatalarını sınar. Kök dizindeki örnek, mevcut çalıştırma komutları için korunmuştur. Aynı örnek ve ek senaryolar [tests](tests/) klasöründedir.
+42 kontrolün 18'i tam raporu, 19'u geçersiz verileri, 2'si kapasiteyi ve 3'ü komut satırı ile dosya hatalarını sınar. Kök dizindeki örnek, mevcut çalıştırma komutları için korunmuştur. Aynı örnek ve ek senaryolar [tests](tests/) klasöründedir.
 
 ## Proje belgeleri
 
-- [Final raporu](Final_Report.pdf) ve [sunum](Presentation.pdf)
-- [Doğrulama matrisi](Verification_Matrix.md) ve [hata günlüğü](Defect_Log.md)
-- [Görev dağılımı](Contribution_Record.md)
+- [Proje paketi](Project13.zip) tüm kaynak dosyalarını, testleri ve belgeleri içerir. GitHub için hazırlanan raporda öğrenci numaraları yer almaz.
+- [Final raporu](Final_Report.pdf) ve [sunum](Presentation.pdf) yanında [konuşmacı notları bulunan PowerPoint sürümü](Presentation.pptx) de mevcuttur.
+- [Test dosyaları ve beklenen sonuçlar](Test_Files.pdf)
+- [Doğrulama matrisi](Verification_Matrix.md) · [PDF](Verification_Matrix.pdf)
+- [Hata günlüğü](Defect_Log.md) · [PDF](Defect_Log.pdf)
+- [Görev dağılımı](Contribution_Record.md) · [PDF](Contribution_Record.pdf)

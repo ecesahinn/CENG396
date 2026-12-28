@@ -1,13 +1,11 @@
-/* common.h - shared constants and structs (whole team)
-   Week 9 (Module 1): input constants and the Record struct.
-   Week 10 (Module 2): battery formula constants and the results battery_pct, loss_pct.
-   Week 11 (Module 3): decision limits, status types, the field status and RoundResult. */
+/* Shared constants, types and limits for all four modules. */
 #ifndef COMMON_H
 #define COMMON_H
 
 /* ---- Sizes ---- */
 #define MAX_RECORDS   1000
-#define NODE_NAME_MAX 15
+#define NODE_NAME_MAX 15             /* UTF-8 code points */
+#define NODE_CAPACITY (4 * NODE_NAME_MAX + 1)    /* bytes including the terminator */
 
 /* ---- Comparison tolerance (project rule) ---- */
 #define TOLERANCE 0.0001
@@ -41,7 +39,7 @@ typedef enum { NETWORK_OK, NETWORK_ALERT } NetworkStatus;
 typedef struct {
     int    line;                    /* line number in the file (header = 1) */
     long   round;
-    char   node[NODE_NAME_MAX + 1];
+    char   node[NODE_CAPACITY];
     double battery_V;
     double rssi_dBm;
     long   sent;
